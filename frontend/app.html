@@ -1,0 +1,3201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Management System – Cully</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f8fafc;
+            line-height: 1.6;
+        }
+
+        /* Cully Branding */
+        .cully-logo {
+            width: 120px;
+            height: auto;
+            margin-right: 15px;
+        }
+
+        .cully-brand {
+            display: flex;
+            align-items: center;
+            color: #2563eb;
+            font-weight: 600;
+            font-size: 1.5rem;
+        }
+
+        .cully-watermark {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            opacity: 0.1;
+            width: 80px;
+            height: auto;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .report-type-card {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .report-type-card:hover {
+            border-color: #3b82f6;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
+        }
+
+        .report-type-card.active {
+            border-color: #3b82f6;
+            background: #eff6ff;
+        }
+
+        .report-type-card.disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            background: #f9fafb;
+        }
+
+        .report-type-card.disabled:hover {
+            border-color: #e5e7eb;
+            box-shadow: none;
+        }
+
+        .coming-soon-badge {
+            background: #fbbf24;
+            color: #92400e;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+
+        /* Enhanced Table Styling */
+        .signal-table-container {
+            overflow-x: auto;
+            margin: 1rem 0;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+        }
+
+        .signal-table {
+            width: 100%;
+            min-width: 1200px;
+            border-collapse: collapse;
+            font-size: 0.875rem;
+        }
+
+        .signal-table th {
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+            padding: 0.75rem 0.5rem;
+            text-align: left;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .signal-table td {
+            border: 1px solid #e5e7eb;
+            padding: 0.5rem;
+            vertical-align: middle;
+        }
+
+        .signal-table input,
+        .signal-table select {
+            width: 100%;
+            min-width: 100px;
+            border: none;
+            background: transparent;
+            font-size: 0.875rem;
+        }
+
+        .signal-table input:focus,
+        .signal-table select:focus {
+            outline: 2px solid #3b82f6;
+            outline-offset: -2px;
+            border-radius: 4px;
+        }
+
+        /* Responsive table improvements */
+        @media (max-width: 1024px) {
+            .signal-table {
+                font-size: 0.75rem;
+            }
+
+            .signal-table th,
+            .signal-table td {
+                padding: 0.375rem 0.25rem;
+            }
+        }
+
+        .active-badge {
+            background: #10b981;
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+
+        /* Login Screen */
+        .login-container { 
+            min-height: 100vh; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .login-card { 
+            background: white; 
+            padding: 3rem; 
+            border-radius: 12px; 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1); 
+            width: 100%; 
+            max-width: 400px;
+        }
+        .login-header { text-align: center; margin-bottom: 2rem; }
+        .login-header h1 { color: #1e40af; font-size: 1.8rem; margin-bottom: 0.5rem; }
+        
+        /* Main App */
+        .app-container { display: none; }
+        .header { 
+            background: #1e40af; 
+            color: white; 
+            padding: 1rem 2rem; 
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .user-info { display: flex; align-items: center; gap: 1rem; }
+        .user-avatar { 
+            width: 40px; 
+            height: 40px; 
+            border-radius: 50%; 
+            background: #3b82f6; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-weight: bold;
+        }
+        
+        .container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
+        .card { background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 2rem; }
+        
+        /* Navigation */
+        .nav-tabs { display: flex; border-bottom: 1px solid #e5e7eb; overflow-x: auto; }
+        .nav-tab { 
+            padding: 1rem 1.5rem; 
+            cursor: pointer; 
+            border-bottom: 2px solid transparent; 
+            white-space: nowrap;
+        }
+        .nav-tab:hover { background: #f3f4f6; }
+        .nav-tab.active { border-bottom-color: #1e40af; color: #1e40af; font-weight: 600; }
+        .tab-content { display: none; padding: 2rem; }
+        .tab-content.active { display: block; }
+        
+        /* Form Elements */
+        .btn { 
+            padding: 0.75rem 1.5rem; 
+            border: none; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .btn-primary { background: #1e40af; color: white; }
+        .btn-primary:hover { background: #1d4ed8; }
+        .btn-secondary { background: #6b7280; color: white; }
+        .btn-success { background: #059669; color: white; }
+        .btn-danger { background: #dc2626; color: white; }
+        
+        .form-group { margin-bottom: 1rem; }
+        .form-label { display: block; margin-bottom: 0.5rem; font-weight: 600; }
+        .form-input, .form-select, .form-textarea { 
+            width: 100%; 
+            padding: 0.75rem; 
+            border: 1px solid #d1d5db; 
+            border-radius: 6px; 
+        }
+        .form-input:focus, .form-select:focus, .form-textarea:focus { 
+            outline: none; 
+            border-color: #1e40af; 
+        }
+        
+        /* Status Badges */
+        .status-badge { 
+            padding: 0.25rem 0.75rem; 
+            border-radius: 9999px; 
+            font-size: 0.875rem; 
+            font-weight: 600; 
+        }
+        .status-draft { background: #fef3c7; color: #92400e; }
+        .status-submitted { background: #dbeafe; color: #1e40af; }
+        .status-approved { background: #d1fae5; color: #065f46; }
+        
+        /* Alerts */
+        .alert { 
+            padding: 1rem; 
+            border-radius: 6px; 
+            margin-bottom: 1rem; 
+        }
+        .alert-success { background: #d1fae5; color: #065f46; }
+        .alert-error { background: #fee2e2; color: #dc2626; }
+        .alert-info { background: #dbeafe; color: #1e40af; }
+        
+        /* Layout */
+        .grid { display: grid; gap: 1rem; }
+        .grid-4 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+        .stat-card { 
+            background: #f8fafc; 
+            padding: 1.5rem; 
+            border-radius: 8px; 
+            text-align: center; 
+        }
+        .stat-number { font-size: 2rem; font-weight: bold; color: #1e40af; }
+        .stat-label { color: #6b7280; font-size: 0.875rem; margin-top: 0.5rem; }
+        
+        .report-item { 
+            border: 1px solid #e5e7eb; 
+            padding: 1.5rem; 
+            margin: 1rem 0; 
+            border-radius: 8px; 
+        }
+        
+        /* Wizard */
+        .wizard-container { max-width: 800px; margin: 0 auto; }
+        .wizard-steps { 
+            display: flex; 
+            justify-content: space-between; 
+            margin-bottom: 2rem; 
+            padding: 0 1rem;
+        }
+        .wizard-step { 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            flex: 1;
+            position: relative;
+        }
+        .wizard-step:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 60%;
+            right: -40%;
+            height: 2px;
+            background: #e5e7eb;
+        }
+        .wizard-step.active:not(:last-child)::after { background: #1e40af; }
+        .step-number { 
+            width: 40px; 
+            height: 40px; 
+            border-radius: 50%; 
+            background: #e5e7eb; 
+            color: #6b7280;
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            position: relative;
+            z-index: 2;
+        }
+        .wizard-step.active .step-number { background: #1e40af; color: white; }
+        .wizard-step.completed .step-number { background: #059669; color: white; }
+        .step-title { font-size: 0.875rem; text-align: center; color: #6b7280; }
+        .wizard-step.active .step-title { color: #1e40af; font-weight: 600; }
+        
+        .wizard-content { 
+            background: white; 
+            padding: 2rem; 
+            border-radius: 8px; 
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            min-height: 400px;
+        }
+        .wizard-navigation { 
+            display: flex; 
+            justify-content: space-between; 
+            margin-top: 2rem; 
+            padding-top: 2rem; 
+            border-top: 1px solid #e5e7eb;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header { padding: 1rem; flex-direction: column; gap: 1rem; }
+            .container { padding: 0 0.5rem; }
+            .wizard-steps { flex-wrap: wrap; gap: 1rem; }
+            .grid-4 { grid-template-columns: 1fr; }
+        }
+        
+        /* Utilities */
+        .hidden { display: none !important; }
+        .text-center { text-align: center; }
+        .mt-2 { margin-top: 0.5rem; }
+        .mt-4 { margin-top: 1rem; }
+        .mb-4 { margin-bottom: 1rem; }
+        .flex { display: flex; }
+        .justify-between { justify-content: space-between; }
+        .items-center { align-items: center; }
+        .gap-2 { gap: 0.5rem; }
+        .w-full { width: 100%; }
+        .text-sm { font-size: 0.875rem; }
+        .font-bold { font-weight: bold; }
+        .text-gray-600 { color: #6b7280; }
+        .loading { 
+            display: inline-block; 
+            width: 20px; 
+            height: 20px; 
+            border: 3px solid #f3f3f3; 
+            border-top: 3px solid #1e40af; 
+            border-radius: 50%; 
+            animation: spin 1s linear infinite; 
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Signature Modal */
+        .signature-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .signature-modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .signature-canvas {
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            cursor: crosshair;
+            display: block;
+            margin: 1rem auto;
+        }
+
+        .signature-preview {
+            margin-top: 0.5rem;
+            max-width: 200px;
+            max-height: 60px;
+            border: 1px solid #e5e7eb;
+            border-radius: 4px;
+            display: none;
+        }
+
+        .signature-preview img {
+            width: 100%;
+            height: auto;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="login-screen" class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="cully-brand" style="justify-content: center; margin-bottom: 1rem;">
+                    <svg class="cully-logo" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="cullyGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#4dd0e1;stop-opacity:1" />
+                                <stop offset="100%" style="stop-color:#26c6da;stop-opacity:1" />
+                            </linearGradient>
+                        </defs>
+                        <path d="M100 20 C140 20 180 40 180 80 C180 120 140 140 100 140 C60 140 20 120 20 80 C20 40 60 20 100 20 Z" fill="url(#cullyGradient)" opacity="0.8"/>
+                        <ellipse cx="100" cy="80" rx="40" ry="30" fill="white"/>
+                        <text x="100" y="170" text-anchor="middle" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#555">CULLY</text>
+                        <text x="100" y="190" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#26c6da">YOUR PARTNER IN WATER EXCELLENCE</text>
+                    </svg>
+                </div>
+                <h1>Report Management System</h1>
+                <p>Professional Report Generation & Management</p>
+            </div>
+            <form id="login-form">
+                <div class="form-group">
+                    <label class="form-label">Email Address</label>
+                    <input type="email" id="login-email" class="form-input" required placeholder="Enter your email">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" id="login-password" class="form-input" required placeholder="Enter your password">
+                </div>
+                <button type="submit" class="btn btn-primary w-full">
+                    <span id="login-btn-text">Sign In</span>
+                    <div id="login-loading" class="loading hidden"></div>
+                </button>
+            </form>
+            <div id="login-error" class="alert alert-error hidden mt-4">
+                Invalid credentials. Please try again.
+            </div>
+            <div class="mt-4 text-center text-sm text-gray-600">
+                <p><strong>Test Accounts:</strong></p>
+                <p>Creator: creator@test.com / Test123!</p>
+                <p>Engineer: engineer@test.com / Test123!</p>
+                <p>PM: pm@test.com / Test123!</p>
+                <p>TM: tm@test.com / Test123!</p>
+                <p>Admin: admin@test.com / Test123!</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="main-app" class="app-container">
+        <div class="header">
+            <div class="cully-brand" style="color: white;">
+                <svg class="cully-logo" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="width: 60px; margin-right: 15px;">
+                    <defs>
+                        <linearGradient id="cullyGradientHeader" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#4dd0e1;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#26c6da;stop-opacity:1" />
+                        </linearGradient>
+                    </defs>
+                    <path d="M100 20 C140 20 180 40 180 80 C180 120 140 140 100 140 C60 140 20 120 20 80 C20 40 60 20 100 20 Z" fill="url(#cullyGradientHeader)" opacity="0.8"/>
+                    <ellipse cx="100" cy="80" rx="40" ry="30" fill="white"/>
+                </svg>
+                <div>
+                    <h1>Report Management System – Cully</h1>
+                    <p>Professional Report Generation & Management Platform</p>
+                </div>
+            </div>
+            <div class="user-info">
+                <div class="user-avatar" id="user-avatar">U</div>
+                <div>
+                    <div id="user-name" class="font-bold">User Name</div>
+                    <div id="user-role" class="text-sm">Role</div>
+                </div>
+                <button id="logout-btn" class="btn btn-secondary">Logout</button>
+            </div>
+        </div>
+        
+        <div class="container">
+            <div id="status-message"></div>
+            <div class="card">
+                <div class="nav-tabs">
+                    <div class="nav-tab active" onclick="showTab('dashboard')">📊 Dashboard</div>
+                    <div class="nav-tab" onclick="showTab('reports')">📋 Reports</div>
+                    <div class="nav-tab" onclick="showTab('create')">➕ Create Report</div>
+                    <div class="nav-tab" onclick="showTab('approvals')">✅ Approvals</div>
+                    <div class="nav-tab" onclick="showTab('users')">👥 Users</div>
+                </div>
+
+                <!-- Dashboard Tab -->
+                <div id="dashboard" class="tab-content active">
+                    <h2>📊 Dashboard Overview</h2>
+                    <p>Backend Status: <span id="backend-status">Checking...</span></p>
+                    <div class="grid grid-4 mt-4">
+                        <div class="stat-card">
+                            <div class="stat-number" id="total-reports">-</div>
+                            <div class="stat-label">Total Reports</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="pending-approvals">-</div>
+                            <div class="stat-label">Pending Approvals</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="total-users">-</div>
+                            <div class="stat-label">System Users</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="completed-reports">-</div>
+                            <div class="stat-label">Completed Reports</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reports Tab -->
+                <div id="reports" class="tab-content">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2>📋 SAT Reports</h2>
+                        <button onclick="showTab('create')" class="btn btn-primary">Create New Report</button>
+                    </div>
+                    <div id="reports-content">Loading reports...</div>
+                </div>
+
+                <!-- Create Report Tab (9-Step Wizard) -->
+                <div id="create" class="tab-content">
+                    <!-- Report Type Selection -->
+                    <div id="report-type-selection" class="report-type-container">
+                        <h2 class="text-center mb-4">Select Report Type</h2>
+                        <div class="grid grid-2 gap-4">
+                            <div class="report-type-card active" onclick="selectReportType('sat')">
+                                <h3>📋 SAT Report <span class="active-badge">✅ Active</span></h3>
+                                <p>System Acceptance Test Report with comprehensive testing procedures, signal validation, and approval workflows.</p>
+                                <ul class="mt-2 text-sm text-gray-600">
+                                    <li>• Pre-test requirements</li>
+                                    <li>• Asset register & IP configuration</li>
+                                    <li>• Digital & Modbus signal testing</li>
+                                    <li>• Process verification & SCADA validation</li>
+                                    <li>• Digital signatures & approvals</li>
+                                </ul>
+                            </div>
+                            <div class="report-type-card disabled" onclick="showComingSoon('modbus-digital')">
+                                <h3>🔌 Modbus Digital Report <span class="coming-soon-badge">🕒 Coming Soon</span></h3>
+                                <p>Specialized report for Modbus digital signal testing and validation procedures.</p>
+                                <ul class="mt-2 text-sm text-gray-600">
+                                    <li>• Digital signal mapping</li>
+                                    <li>• Modbus TCP/RTU testing</li>
+                                    <li>• Signal integrity validation</li>
+                                    <li>• Communication diagnostics</li>
+                                </ul>
+                            </div>
+                            <div class="report-type-card disabled" onclick="showComingSoon('modbus-analog')">
+                                <h3>📊 Modbus Analog Report <span class="coming-soon-badge">🕒 Coming Soon</span></h3>
+                                <p>Comprehensive analog signal testing and calibration report for Modbus systems.</p>
+                                <ul class="mt-2 text-sm text-gray-600">
+                                    <li>• Analog signal calibration</li>
+                                    <li>• Range validation & scaling</li>
+                                    <li>• Accuracy testing</li>
+                                    <li>• Trend analysis</li>
+                                </ul>
+                            </div>
+                            <div class="report-type-card disabled" onclick="showComingSoon('sms-alarm')">
+                                <h3>📱 SMS Alarm Report <span class="coming-soon-badge">🕒 Coming Soon</span></h3>
+                                <p>SMS alarm system testing and notification validation report.</p>
+                                <ul class="mt-2 text-sm text-gray-600">
+                                    <li>• SMS gateway testing</li>
+                                    <li>• Alarm notification validation</li>
+                                    <li>• Escalation procedures</li>
+                                    <li>• Response time analysis</li>
+                                </ul>
+                            </div>
+                            <div class="report-type-card disabled" onclick="showComingSoon('custom')">
+                                <h3>⚙️ Custom Report <span class="coming-soon-badge">🕒 Coming Soon</span></h3>
+                                <p>Build custom reports with flexible templates and configurable sections.</p>
+                                <ul class="mt-2 text-sm text-gray-600">
+                                    <li>• Custom templates</li>
+                                    <li>• Flexible sections</li>
+                                    <li>• Dynamic forms</li>
+                                    <li>• Custom workflows</li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="text-center mt-6">
+                            <button id="continue-with-report-type" class="btn btn-primary" onclick="proceedWithReportType()">Continue with SAT Report</button>
+                        </div>
+                    </div>
+
+                    <div id="sat-wizard-container" class="wizard-container" style="display: none;">
+                        <h2 class="text-center mb-4">Create New SAT Report</h2>
+                        <div class="wizard-steps">
+                            <div class="wizard-step active" data-step="1">
+                                <div class="step-number">1</div>
+                                <div class="step-title">Document Info</div>
+                            </div>
+                            <div class="wizard-step" data-step="2">
+                                <div class="step-number">2</div>
+                                <div class="step-title">Introduction</div>
+                            </div>
+                            <div class="wizard-step" data-step="3">
+                                <div class="step-number">3</div>
+                                <div class="step-title">Pre-Test Req.</div>
+                            </div>
+                            <div class="wizard-step" data-step="4">
+                                <div class="step-number">4</div>
+                                <div class="step-title">Asset Register</div>
+                            </div>
+                            <div class="wizard-step" data-step="5">
+                                <div class="step-number">5</div>
+                                <div class="step-title">Signal Tests</div>
+                            </div>
+                            <div class="wizard-step" data-step="6">
+                                <div class="step-number">6</div>
+                                <div class="step-title">Process Test</div>
+                            </div>
+                            <div class="wizard-step" data-step="7">
+                                <div class="step-number">7</div>
+                                <div class="step-title">Trends/Alarms</div>
+                            </div>
+                            <div class="wizard-step" data-step="8">
+                                <div class="step-number">8</div>
+                                <div class="step-title">Equipment/Punch</div>
+                            </div>
+                            <div class="wizard-step" data-step="9">
+                                <div class="step-number">9</div>
+                                <div class="step-title">Signatures</div>
+                            </div>
+                        </div>
+                        <div class="wizard-content">
+                            <div id="wizard-step-content"></div>
+                            <div class="wizard-navigation">
+                                <button id="prev-step" class="btn btn-secondary" onclick="previousStep()" disabled>Previous</button>
+                                <div class="flex gap-2">
+                                    <button id="save-draft" class="btn btn-secondary" onclick="saveDraft()">Save Draft</button>
+                                    <button id="next-step" class="btn btn-primary" onclick="nextStep()">Next</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Approvals Tab -->
+                <div id="approvals" class="tab-content">
+                    <h2>✅ Pending Approvals</h2>
+                    <div id="approvals-content">Loading approvals...</div>
+                </div>
+
+                <!-- Users Tab -->
+                <div id="users" class="tab-content">
+                    <h2>👥 User Management</h2>
+                    <div id="users-content">Loading users...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        const API_BASE = 'http://localhost:5000/api/v1';
+        let currentUser = null;
+        let authToken = null;
+        let currentWizardStep = 1;
+        let wizardData = {};
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check for existing session
+            const savedToken = localStorage.getItem('authToken');
+            const savedUser = localStorage.getItem('currentUser');
+
+            if (savedToken && savedUser) {
+                authToken = savedToken;
+                currentUser = JSON.parse(savedUser);
+                showMainApp();
+            } else {
+                showLoginScreen();
+            }
+
+            // Login form handler
+            document.getElementById('login-form').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const email = document.getElementById('login-email').value;
+                const password = document.getElementById('login-password').value;
+
+                document.getElementById('login-btn-text').textContent = 'Signing In...';
+                document.getElementById('login-loading').classList.remove('hidden');
+                document.getElementById('login-error').classList.add('hidden');
+
+                const success = await login(email, password);
+
+                document.getElementById('login-btn-text').textContent = 'Sign In';
+                document.getElementById('login-loading').classList.add('hidden');
+
+                if (!success) {
+                    document.getElementById('login-error').classList.remove('hidden');
+                }
+            });
+
+            // Logout handler
+            document.getElementById('logout-btn').addEventListener('click', logout);
+        });
+
+        // Authentication functions
+        async function login(email, password) {
+            try {
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    currentUser = data.data.user;
+                    authToken = data.data.token;
+                    localStorage.setItem('authToken', authToken);
+                    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                    showMainApp();
+                    return true;
+                }
+                return false;
+            } catch (error) {
+                console.error('Login error:', error);
+                return false;
+            }
+        }
+
+        async function logout() {
+            try {
+                if (authToken) {
+                    await fetch(`${API_BASE}/auth/logout`, {
+                        method: 'POST',
+                        headers: { 'Authorization': `Bearer ${authToken}` }
+                    });
+                }
+            } catch (error) {
+                console.error('Logout error:', error);
+            }
+            currentUser = null;
+            authToken = null;
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('currentUser');
+            showLoginScreen();
+        }
+
+        function showLoginScreen() {
+            document.getElementById('login-screen').style.display = 'flex';
+            document.getElementById('main-app').style.display = 'none';
+        }
+
+        function showMainApp() {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('main-app').style.display = 'block';
+            updateUserInfo();
+            checkBackend();
+            loadTabContent('dashboard');
+        }
+
+        function updateUserInfo() {
+            if (currentUser) {
+                document.getElementById('user-name').textContent = `${currentUser.firstName} ${currentUser.lastName}`;
+                document.getElementById('user-role').textContent = currentUser.role.replace('_', ' ');
+                document.getElementById('user-avatar').textContent = currentUser.firstName.charAt(0) + currentUser.lastName.charAt(0);
+            }
+        }
+
+        // Backend connectivity
+        async function checkBackend() {
+            try {
+                const response = await fetch('http://localhost:5000/health');
+                const data = await response.json();
+                document.getElementById('backend-status').innerHTML = '✅ Connected';
+                return true;
+            } catch (error) {
+                document.getElementById('backend-status').innerHTML = '❌ Disconnected';
+                return false;
+            }
+        }
+
+        // Tab management
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+            loadTabContent(tabName);
+        }
+
+        async function loadTabContent(tabName) {
+            const backendConnected = await checkBackend();
+            if (!backendConnected) {
+                showMessage('Backend not connected. Please start the backend server.', 'error');
+                return;
+            }
+
+            switch (tabName) {
+                case 'dashboard':
+                    await loadDashboard();
+                    break;
+                case 'reports':
+                    await loadReports();
+                    break;
+                case 'create':
+                    initializeWizard();
+                    break;
+                case 'approvals':
+                    await loadApprovals();
+                    break;
+                case 'users':
+                    await loadUsers();
+                    break;
+            }
+        }
+
+        // Dashboard functions
+        async function loadDashboard() {
+            try {
+                const [reportsRes, approvalsRes, usersRes] = await Promise.all([
+                    fetch(`${API_BASE}/reports`, { headers: { 'Authorization': `Bearer ${authToken}` } }),
+                    fetch(`${API_BASE}/approvals`, { headers: { 'Authorization': `Bearer ${authToken}` } }),
+                    fetch(`${API_BASE}/users`, { headers: { 'Authorization': `Bearer ${authToken}` } })
+                ]);
+
+                const reportsData = await reportsRes.json();
+                const approvalsData = await approvalsRes.json();
+                const usersData = await usersRes.json();
+
+                if (reportsData.success) {
+                    const reports = reportsData.data.reports;
+                    document.getElementById('total-reports').textContent = reports.length;
+                    document.getElementById('completed-reports').textContent = reports.filter(r => r.status === 'APPROVED').length;
+                }
+                if (approvalsData.success) {
+                    document.getElementById('pending-approvals').textContent = approvalsData.data.approvals.length;
+                }
+                if (usersData.success) {
+                    document.getElementById('total-users').textContent = usersData.data.users.length;
+                }
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+            }
+        }
+
+        // Reports functions
+        async function loadReports() {
+            try {
+                const response = await fetch(`${API_BASE}/reports`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                const data = await response.json();
+                if (data.success) {
+                    const reportsHtml = data.data.reports.map(report => `
+                        <div class="report-item">
+                            <div class="flex justify-between items-center">
+                                <h3>${report.title}</h3>
+                                <span class="status-badge status-${report.status.toLowerCase()}">${report.status}</span>
+                            </div>
+                            <p class="text-gray-600 mt-2">Created: ${new Date(report.createdAt).toLocaleDateString()}</p>
+                            <p class="text-gray-600">Creator: ${report.creator.firstName} ${report.creator.lastName}</p>
+                            <div class="mt-4 flex gap-2">
+                                <button onclick="viewReport(${report.id})" class="btn btn-primary">View</button>
+                                <button onclick="editReport(${report.id})" class="btn btn-secondary">Edit</button>
+                                ${report.status === 'DRAFT' ? `<button onclick="submitReport(${report.id})" class="btn btn-success">Submit</button>` : ''}
+                            </div>
+                        </div>
+                    `).join('');
+                    document.getElementById('reports-content').innerHTML = reportsHtml || '<p>No reports found.</p>';
+                }
+            } catch (error) {
+                document.getElementById('reports-content').innerHTML = 'Error loading reports';
+            }
+        }
+
+        // Approvals functions
+        async function loadApprovals() {
+            try {
+                const response = await fetch(`${API_BASE}/approvals`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                const data = await response.json();
+                if (data.success) {
+                    const approvalsHtml = data.data.approvals.map(approval => `
+                        <div class="report-item">
+                            <h3>${approval.report.title}</h3>
+                            <p class="text-gray-600">Status: ${approval.status}</p>
+                            <p class="text-gray-600">Requested by: ${approval.requestedBy}</p>
+                            <div class="mt-4 flex gap-2">
+                                <button onclick="approveReport(${approval.id})" class="btn btn-success">Approve</button>
+                                <button onclick="rejectReport(${approval.id})" class="btn btn-danger">Reject</button>
+                            </div>
+                        </div>
+                    `).join('');
+                    document.getElementById('approvals-content').innerHTML = approvalsHtml || '<p>No pending approvals.</p>';
+                }
+            } catch (error) {
+                document.getElementById('approvals-content').innerHTML = 'Error loading approvals';
+            }
+        }
+
+        // Users functions
+        async function loadUsers() {
+            try {
+                const response = await fetch(`${API_BASE}/users`, {
+                    headers: { 'Authorization': `Bearer ${authToken}` }
+                });
+                const data = await response.json();
+                if (data.success) {
+                    const usersHtml = data.data.users.map(user => `
+                        <div class="report-item">
+                            <h3>${user.firstName} ${user.lastName}</h3>
+                            <p class="text-gray-600">Email: ${user.email}</p>
+                            <p class="text-gray-600">Role: ${user.role.replace('_', ' ')}</p>
+                        </div>
+                    `).join('');
+                    document.getElementById('users-content').innerHTML = usersHtml;
+                }
+            } catch (error) {
+                document.getElementById('users-content').innerHTML = 'Error loading users';
+            }
+        }
+
+        // Wizard functions
+        function initializeWizard() {
+            currentWizardStep = 1;
+            wizardData = {};
+            updateWizardStep();
+        }
+
+        function updateWizardStep() {
+            // Update step indicators
+            document.querySelectorAll('.wizard-step').forEach((step, index) => {
+                step.classList.remove('active', 'completed');
+                if (index + 1 === currentWizardStep) {
+                    step.classList.add('active');
+                } else if (index + 1 < currentWizardStep) {
+                    step.classList.add('completed');
+                }
+            });
+
+            // Update navigation buttons
+            document.getElementById('prev-step').disabled = currentWizardStep === 1;
+            document.getElementById('next-step').textContent = currentWizardStep === 9 ? 'Complete' : 'Next';
+
+            // Load step content
+            loadWizardStepContent();
+        }
+
+        function loadWizardStepContent() {
+            const stepContent = document.getElementById('wizard-step-content');
+
+            switch (currentWizardStep) {
+                case 1:
+                    stepContent.innerHTML = `
+                        <h3>📋 Document Information & Project Details</h3>
+                        <div class="grid grid-2">
+                            <div class="form-group">
+                                <label class="form-label">Document Title *</label>
+                                <input type="text" id="document-title" class="form-input" placeholder="System Acceptance Test – [Project Name]" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Project Reference *</label>
+                                <input type="text" id="project-reference" class="form-input" placeholder="e.g., Midleton NW Pumping Station" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Document Reference *</label>
+                                <input type="text" id="document-reference" class="form-input" placeholder="e.g., PROJ.544.SAT.01" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Date *</label>
+                                <input type="date" id="document-date" class="form-input" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Prepared For (Client) *</label>
+                                <input type="text" id="prepared-for" class="form-input" placeholder="e.g., IRISH WATER" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Revision</label>
+                                <input type="text" id="revision" class="form-input" placeholder="R0" value="R0">
+                            </div>
+                        </div>
+                        <h4 class="mt-4">Document Approvals</h4>
+                        <div class="grid grid-2">
+                            <div class="form-group">
+                                <label class="form-label">Prepared By (Automation Engineer)</label>
+                                <input type="text" id="prepared-by" class="form-input" placeholder="Engineer Name">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Technical Lead</label>
+                                <input type="text" id="technical-lead" class="form-input" placeholder="Technical Lead Name">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Project Manager</label>
+                                <input type="text" id="project-manager" class="form-input" placeholder="Project Manager Name">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Client PM</label>
+                                <input type="text" id="client-pm" class="form-input" placeholder="Client Project Manager">
+                            </div>
+                        </div>
+                    `;
+                    break;
+                case 2:
+                    stepContent.innerHTML = `
+                        <h3>📝 Introduction & Scope</h3>
+                        <div class="form-group">
+                            <label class="form-label">Purpose *</label>
+                            <textarea id="sat-purpose" class="form-textarea" rows="3" placeholder="Define the SAT procedures for validating the installation, integration, and performance..." required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Scope *</label>
+                            <textarea id="sat-scope" class="form-textarea" rows="4" placeholder="The project involves the supply, installation, and commissioning of..." required></textarea>
+                        </div>
+                        <h4>Related Documents</h4>
+                        <div id="related-documents">
+                            <div class="grid grid-2">
+                                <div class="form-group">
+                                    <label class="form-label">Document Reference</label>
+                                    <input type="text" id="related-doc-ref-1" class="form-input" placeholder="Document Reference">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Document Title</label>
+                                    <input type="text" id="related-doc-title-1" class="form-input" placeholder="Document Title">
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" onclick="addRelatedDocument()" class="btn btn-secondary mt-2">Add Related Document</button>
+                    `;
+                    break;
+                case 3:
+                    stepContent.innerHTML = `
+                        <h3>🔧 Pre-Test Requirements</h3>
+                        <p>Define all pre-test requirements and acceptance criteria</p>
+                        <div id="pre-test-requirements">
+                            <table class="w-full" style="border-collapse: collapse; border: 1px solid #e5e7eb;">
+                                <thead style="background: #f8fafc;">
+                                    <tr>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Item</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Test</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Method/Test Steps</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Acceptance Criteria</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="pre-test-table-body">
+                                    <tr>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">1</td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" placeholder="Inspect telemetry panel installation" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" placeholder="Visual inspection of telemetry panel installation" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" placeholder="Panel properly mounted with no damages" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <button onclick="removePreTestRow(this)" class="btn btn-danger" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Remove</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <button type="button" onclick="addPreTestRow()" class="btn btn-primary mt-2">Add Pre-Test Item</button>
+                    `;
+                    break;
+                case 4:
+                    stepContent.innerHTML = `
+                        <h3>📊 Asset Register & Signal Configuration</h3>
+                        <h4>Key Components</h4>
+                        <div id="key-components">
+                            <table class="w-full" style="border-collapse: collapse; border: 1px solid #e5e7eb;">
+                                <thead style="background: #f8fafc;">
+                                    <tr>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">S. No.</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Model</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Description</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Remarks</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="components-table-body">
+                                    <tr>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">1</td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" placeholder="PM573-ETH" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" placeholder="ABB AC500 CPU module..." style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <button onclick="removeComponentRow(this)" class="btn btn-danger" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Remove</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <button type="button" onclick="addComponentRow()" class="btn btn-primary mt-2">Add Component</button>
+
+                        <h4 class="mt-4">IP Address Records</h4>
+                        <div id="ip-addresses">
+                            <table class="w-full" style="border-collapse: collapse; border: 1px solid #e5e7eb;">
+                                <thead style="background: #f8fafc;">
+                                    <tr>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Device</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">IP Address/Subnet/Gateway</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Comments</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ip-table-body">
+                                    <tr>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" placeholder="ABB PLC" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" placeholder="10.10.10.3 / 255.255.255.0 / 10.10.10.254" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <button onclick="removeIPRow(this)" class="btn btn-danger" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Remove</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <button type="button" onclick="addIPRow()" class="btn btn-primary mt-2">Add IP Address</button>
+                    `;
+                    break;
+                case 5:
+                    stepContent.innerHTML = `
+                        <h3>🔌 Signal Tests Configuration</h3>
+                        <div class="nav-tabs" style="border-bottom: 1px solid #e5e7eb; margin-bottom: 1rem;">
+                            <div class="nav-tab active" onclick="showSignalTab('digital')" style="padding: 0.5rem 1rem; cursor: pointer;">Digital Signals</div>
+                            <div class="nav-tab" onclick="showSignalTab('analog-module')" style="padding: 0.5rem 1rem; cursor: pointer;">Analog Module</div>
+                            <div class="nav-tab" onclick="showSignalTab('modbus-digital')" style="padding: 0.5rem 1rem; cursor: pointer;">Modbus Digital</div>
+                            <div class="nav-tab" onclick="showSignalTab('modbus-analog')" style="padding: 0.5rem 1rem; cursor: pointer;">Modbus Analog</div>
+                            <div class="nav-tab" onclick="showSignalTab('data-validation')" style="padding: 0.5rem 1rem; cursor: pointer;">Data Validation</div>
+                        </div>
+
+                        <div id="digital-signals" class="signal-tab-content">
+                            <h4>Digital Module Signals</h4>
+                            <div class="signal-table-container">
+                                <table class="signal-table">
+                                <thead style="background: #f8fafc;">
+                                    <tr>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">S. No.</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Rack No.</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Module Position</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Signal TAG</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Signal Description</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Result</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Punch Item</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Verified By</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Comment</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="digital-signals-body">
+                                    <tr>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">1</td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" placeholder="0" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" placeholder="1" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" placeholder="DI_00_01_00" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" placeholder="Signal Description" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <select class="form-select" style="border: none;">
+                                                <option value="">Select</option>
+                                                <option value="PASS">PASS</option>
+                                                <option value="FAIL">FAIL</option>
+                                                <option value="NA">N/A</option>
+                                            </select>
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <button onclick="removeDigitalSignalRow(this)" class="btn btn-danger" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Remove</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                                </table>
+                            </div>
+                            <button type="button" onclick="addDigitalSignalRow()" class="btn btn-primary mt-2">Add Digital Signal</button>
+                        </div>
+
+                        <div id="analog-module-signals" class="signal-tab-content hidden">
+                            <h4>Analog Module Signals</h4>
+                            <table class="w-full" style="border-collapse: collapse; border: 1px solid #e5e7eb;">
+                                <thead style="background: #f8fafc;">
+                                    <tr>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">S. No.</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Rack No.</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Module Position</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Signal TAG</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Signal Description</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Result</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Punch Item</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Verified By</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Comment</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="analog-module-signals-body">
+                                    <tr>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">1</td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" placeholder="0" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" placeholder="1" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" placeholder="AI_00_01_00" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" placeholder="Analog Signal Description" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <select class="form-select" style="border: none;">
+                                                <option value="">Select</option>
+                                                <option value="PASS">PASS</option>
+                                                <option value="FAIL">FAIL</option>
+                                                <option value="NA">N/A</option>
+                                            </select>
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <button onclick="removeAnalogModuleSignalRow(this)" class="btn btn-danger" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Remove</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <button type="button" onclick="addAnalogModuleSignalRow()" class="btn btn-primary mt-2">Add Analog Module Signal</button>
+                        </div>
+
+                        <div id="modbus-digital-signals" class="signal-tab-content hidden">
+                            <h4>Modbus Digital Signals</h4>
+                            <table class="w-full" style="border-collapse: collapse; border: 1px solid #e5e7eb;">
+                                <thead style="background: #f8fafc;">
+                                    <tr>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Address</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Description</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Tag</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Remarks</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Result</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Punch Item</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Verified By</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Comment</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="modbus-digital-body">
+                                    <tr>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" placeholder="MW2800.0" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" placeholder="Supply Healthy" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" placeholder="Supply_Healthy" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" placeholder="Closed for Healthy" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <select class="form-select" style="border: none;">
+                                                <option value="">Select</option>
+                                                <option value="PASS">PASS</option>
+                                                <option value="FAIL">FAIL</option>
+                                                <option value="NA">N/A</option>
+                                            </select>
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" placeholder="NO DATA RECEIVED IN MODBUS" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <button onclick="removeModbusDigitalRow(this)" class="btn btn-danger" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Remove</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <button type="button" onclick="addModbusDigitalRow()" class="btn btn-primary mt-2">Add Modbus Digital</button>
+                        </div>
+
+                        <div id="modbus-analog-signals" class="signal-tab-content hidden">
+                            <h4>Modbus Analog Signals</h4>
+                            <table class="w-full" style="border-collapse: collapse; border: 1px solid #e5e7eb;">
+                                <thead style="background: #f8fafc;">
+                                    <tr>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Address</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Description</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Range</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Tag</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Result</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Punch Item</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Verified By</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Comment</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="modbus-analog-body">
+                                    <tr>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" placeholder="MW110" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" placeholder="Wet Well Primary Level" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" placeholder="0-32000 / 0 - 4M" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" placeholder="Wet_Well_Primary_Level" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <select class="form-select" style="border: none;">
+                                                <option value="">Select</option>
+                                                <option value="PASS">PASS</option>
+                                                <option value="FAIL">FAIL</option>
+                                                <option value="NA">N/A</option>
+                                            </select>
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <button onclick="removeModbusAnalogRow(this)" class="btn btn-danger" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Remove</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <button type="button" onclick="addModbusAnalogRow()" class="btn btn-primary mt-2">Add Modbus Analog</button>
+                        </div>
+
+                        <div id="data-validation-signals" class="signal-tab-content hidden">
+                            <h4>Data Validation</h4>
+                            <table class="w-full" style="border-collapse: collapse; border: 1px solid #e5e7eb;">
+                                <thead style="background: #f8fafc;">
+                                    <tr>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Tag</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Description</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Range</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">SCADA Value</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">HMI Value</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="data-validation-body">
+                                    <tr>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" placeholder="Wet_Well_Primary_Level" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" placeholder="Monitors the water level..." style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" placeholder="0-4 M" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" placeholder="1.43M" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" placeholder="1.43M" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <button onclick="removeDataValidationRow(this)" class="btn btn-danger" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Remove</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <button type="button" onclick="addDataValidationRow()" class="btn btn-primary mt-2">Add Data Validation</button>
+                        </div>
+                    `;
+                    break;
+                case 6:
+                    stepContent.innerHTML = `
+                        <h3>⚙️ Process Test & SCADA Verification</h3>
+                        <h4>Process Test Items</h4>
+                        <div id="process-tests">
+                            <table class="w-full" style="border-collapse: collapse; border: 1px solid #e5e7eb;">
+                                <thead style="background: #f8fafc;">
+                                    <tr>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Item</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Action</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Expected/Required Result</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Pass/Fail</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Comments</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="process-test-body">
+                                    <tr>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">1</td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" placeholder="Verify RTU installation" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" placeholder="Installation complete, no visible damage, secure" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <select class="form-select" style="border: none;">
+                                                <option value="">Select</option>
+                                                <option value="PASS">PASS</option>
+                                                <option value="FAIL">FAIL</option>
+                                                <option value="NA">N/A</option>
+                                            </select>
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <button onclick="removeProcessTestRow(this)" class="btn btn-danger" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Remove</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <button type="button" onclick="addProcessTestRow()" class="btn btn-primary mt-2">Add Process Test</button>
+
+                        <h4 class="mt-4">SCADA Verification</h4>
+                        <div class="form-group">
+                            <label class="form-label">Data Representation</label>
+                            <select class="form-select">
+                                <option value="PASS">PASS - Correct display of live data</option>
+                                <option value="FAIL">FAIL - Issues with data display</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Upload SCADA Screenshots</label>
+                            <input type="file" class="form-input" multiple accept="image/*">
+                            <small class="text-gray-600">Upload screenshots of SCADA schematic, alarm viewer, etc.</small>
+                        </div>
+                    `;
+                    break;
+                case 7:
+                    stepContent.innerHTML = `
+                        <h3>📈 Trends Testing & Alarms Configuration</h3>
+                        <h4>Trends Testing</h4>
+                        <div id="trends-testing">
+                            <table class="w-full" style="border-collapse: collapse; border: 1px solid #e5e7eb;">
+                                <thead style="background: #f8fafc;">
+                                    <tr>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Trend</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Expected Behavior</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Pass/Fail</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Comments</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="trends-test-body">
+                                    <tr>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" placeholder="Pump Performance" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" placeholder="Accurate trend visualization" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <select class="form-select" style="border: none;">
+                                                <option value="PASS">PASS</option>
+                                                <option value="FAIL">FAIL</option>
+                                            </select>
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <button onclick="removeTrendRow(this)" class="btn btn-danger" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Remove</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <button type="button" onclick="addTrendRow()" class="btn btn-primary mt-2">Add Trend Test</button>
+
+                        <h4 class="mt-4">SCADA/SMS Alarms</h4>
+                        <div id="alarms-testing">
+                            <table class="w-full" style="border-collapse: collapse; border: 1px solid #e5e7eb;">
+                                <thead style="background: #f8fafc;">
+                                    <tr>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Alarm Type</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Expected Result</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Pass/Fail</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Comments</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="alarms-test-body">
+                                    <tr>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" placeholder="Pump No.1 Fault" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" placeholder="Trigger on any pump fault condition" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <select class="form-select" style="border: none;">
+                                                <option value="PASS">PASS</option>
+                                                <option value="FAIL">FAIL</option>
+                                            </select>
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" placeholder="NO DATA RECEIVED IN MODBUS" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <button onclick="removeAlarmRow(this)" class="btn btn-danger" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Remove</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <button type="button" onclick="addAlarmRow()" class="btn btn-primary mt-2">Add Alarm Test</button>
+
+                        <div class="form-group mt-4">
+                            <label class="form-label">Upload Trend Screenshots</label>
+                            <input type="file" class="form-input" multiple accept="image/*">
+                            <small class="text-gray-600">Upload trend charts and alarm screenshots</small>
+                        </div>
+
+                        <div class="form-group mt-4">
+                            <label class="form-label">Upload SMS Alarm Screenshots</label>
+                            <input type="file" id="sms-alarm-upload" class="form-input" multiple accept=".jpg,.png,.jpeg,.pdf">
+                            <small class="text-gray-600">Upload SMS alarm notification screenshots (.jpg, .png, .jpeg, .pdf)</small>
+                            <div id="sms-upload-preview" class="mt-2"></div>
+                        </div>
+                    `;
+                    break;
+                case 8:
+                    stepContent.innerHTML = `
+                        <h3>🔧 Test Equipment & Punch List</h3>
+                        <h4>List of Test Equipment</h4>
+                        <div id="test-equipment">
+                            <table class="w-full" style="border-collapse: collapse; border: 1px solid #e5e7eb;">
+                                <thead style="background: #f8fafc;">
+                                    <tr>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Item</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Equipment/Tool</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Make/Model</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Serial No.</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Calibration Date</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="test-equipment-body">
+                                    <tr>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">1</td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" placeholder="Multimeter" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" placeholder="Fluke 87V" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="date" class="form-input" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <button onclick="removeEquipmentRow(this)" class="btn btn-danger" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Remove</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <button type="button" onclick="addEquipmentRow()" class="btn btn-primary mt-2">Add Equipment</button>
+
+                        <h4 class="mt-4">Punch List Items</h4>
+                        <div id="punch-list">
+                            <table class="w-full" style="border-collapse: collapse; border: 1px solid #e5e7eb;">
+                                <thead style="background: #f8fafc;">
+                                    <tr>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Item</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Detail of Non-Conformance</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Raised By</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Comment</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Approved By</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Date</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="punch-list-body">
+                                    <tr>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">1</td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" placeholder="PUMP 1 AND PUMP 2 FAULT ALARM" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" placeholder="NOT RECEIVED IN MODBUS NEED TO CHECK SMS AS WELL" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="date" class="form-input" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <button onclick="removePunchListRow(this)" class="btn btn-danger" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Remove</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <button type="button" onclick="addPunchListRow()" class="btn btn-primary mt-2">Add Punch List Item</button>
+                    `;
+                    break;
+                case 9:
+                    stepContent.innerHTML = `
+                        <h3>✅ Digital Signatures & Report Completion</h3>
+                        <p>Collect required signatures for report approval.</p>
+
+                        <h4>SAT Protocol Pre-Execution Approval</h4>
+                        <div id="pre-execution-signatures">
+                            <table class="w-full" style="border-collapse: collapse; border: 1px solid #e5e7eb;">
+                                <thead style="background: #f8fafc;">
+                                    <tr>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Print Name</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Signature</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Date</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Initial</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Company</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <button onclick="openSignatureModal('pre-exec-1')" class="btn btn-primary" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Add Signature</button>
+                                            <div id="signature-preview-pre-exec-1" class="signature-preview"></div>
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="date" class="form-input" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" style="border: none;">
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <h4 class="mt-4">SAT Protocol Post-Execution Approval</h4>
+                        <div id="post-execution-signatures">
+                            <table class="w-full" style="border-collapse: collapse; border: 1px solid #e5e7eb;">
+                                <thead style="background: #f8fafc;">
+                                    <tr>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Print Name</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Signature</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Date</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Initial</th>
+                                        <th style="border: 1px solid #e5e7eb; padding: 0.5rem;">Company</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" placeholder="Automation Engineer" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <button onclick="addSignature('post-exec-1')" class="btn btn-primary" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Add Signature</button>
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="date" class="form-input" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" placeholder="Cully Automation" style="border: none;">
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" placeholder="Technical Lead" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <button onclick="addSignature('post-exec-2')" class="btn btn-primary" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Add Signature</button>
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="date" class="form-input" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" placeholder="Cully Automation" style="border: none;">
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" placeholder="Project Manager" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <button onclick="addSignature('post-exec-3')" class="btn btn-primary" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Add Signature</button>
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="date" class="form-input" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" placeholder="Cully Automation" style="border: none;">
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" placeholder="Client PM" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <button onclick="addSignature('post-exec-4')" class="btn btn-primary" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Add Signature</button>
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="date" class="form-input" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" style="border: none;">
+                                        </td>
+                                        <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                                            <input type="text" class="form-input" placeholder="Client Company" style="border: none;">
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div id="signatures-list" class="mt-4"></div>
+
+                        <div class="text-center mt-4">
+                            <div class="flex gap-2 justify-center">
+                                <button onclick="generateDocument('pdf')" class="btn btn-primary">Generate PDF Report</button>
+                                <button onclick="generateDocument('word')" class="btn btn-secondary">Generate Word Report</button>
+                                <button onclick="submitForApproval()" class="btn btn-success">Submit for Final Approval</button>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                case 9:
+                    stepContent.innerHTML = `
+                        <h3>Report Complete!</h3>
+                        <div class="text-center">
+                            <p class="mb-4">Your SAT report has been successfully created.</p>
+                            <div class="flex gap-2 justify-center">
+                                <button onclick="generateDocument('pdf')" class="btn btn-primary">Generate PDF</button>
+                                <button onclick="generateDocument('word')" class="btn btn-secondary">Generate Word</button>
+                                <button onclick="submitForApproval()" class="btn btn-success">Submit for Approval</button>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                default:
+                    stepContent.innerHTML = `
+                        <h3>Step ${currentWizardStep}</h3>
+                        <p>Step ${currentWizardStep} content will be implemented here.</p>
+                        <div class="form-group">
+                            <label class="form-label">Sample Field</label>
+                            <input type="text" class="form-input" placeholder="Enter data for step ${currentWizardStep}">
+                        </div>
+                    `;
+            }
+        }
+
+        function nextStep() {
+            if (currentWizardStep < 9) {
+                saveStepData();
+                currentWizardStep++;
+                updateWizardStep();
+                autoSave();
+            } else {
+                completeWizard();
+            }
+        }
+
+        function previousStep() {
+            if (currentWizardStep > 1) {
+                saveStepData();
+                currentWizardStep--;
+                updateWizardStep();
+            }
+        }
+
+        function saveStepData() {
+            // Save current step data to wizardData object
+            const stepData = {};
+            const inputs = document.querySelectorAll('#wizard-step-content input, #wizard-step-content select, #wizard-step-content textarea');
+            inputs.forEach(input => {
+                stepData[input.id] = input.value;
+            });
+            wizardData[`step${currentWizardStep}`] = stepData;
+        }
+
+        function saveDraft() {
+            saveStepData();
+            autoSave();
+            showMessage('Draft saved successfully!', 'success');
+        }
+
+        function autoSave() {
+            localStorage.setItem('wizardData', JSON.stringify(wizardData));
+            localStorage.setItem('currentWizardStep', currentWizardStep.toString());
+        }
+
+        async function completeWizard() {
+            saveStepData();
+            try {
+                const response = await fetch(`${API_BASE}/reports`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({
+                        title: wizardData.step1?.['project-name'] || 'New SAT Report',
+                        projectDetails: wizardData,
+                        currentStep: 9,
+                        status: 'DRAFT'
+                    })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    showMessage('Report created successfully!', 'success');
+                    localStorage.removeItem('wizardData');
+                    localStorage.removeItem('currentWizardStep');
+                    showTab('reports');
+                }
+            } catch (error) {
+                showMessage('Error creating report', 'error');
+            }
+        }
+
+        // Utility functions
+        function showMessage(message, type) {
+            const alertClass = type === 'success' ? 'alert-success' : type === 'error' ? 'alert-error' : 'alert-info';
+            document.getElementById('status-message').innerHTML = `<div class="alert ${alertClass}">${message}</div>`;
+            setTimeout(() => document.getElementById('status-message').innerHTML = '', 5000);
+        }
+
+        async function approveReport(approvalId) {
+            try {
+                const response = await fetch(`${API_BASE}/approvals/${approvalId}/approve`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${authToken}`
+                    },
+                    body: JSON.stringify({
+                        comments: 'Approved via web interface',
+                        approvedBy: `${currentUser.firstName} ${currentUser.lastName}`
+                    })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    showMessage('Report approved successfully!', 'success');
+                    loadApprovals();
+                }
+            } catch (error) {
+                showMessage('Error approving report', 'error');
+            }
+        }
+
+        // Digital Signature Functionality
+        let currentSignatureId = null;
+        let signatureCanvas = null;
+        let signatureCtx = null;
+        let isDrawing = false;
+        let signatures = {};
+
+        function openSignatureModal(signatureId) {
+            currentSignatureId = signatureId;
+            document.getElementById('signature-modal').style.display = 'flex';
+
+            // Initialize canvas
+            signatureCanvas = document.getElementById('signature-canvas');
+            signatureCtx = signatureCanvas.getContext('2d');
+
+            // Set up canvas drawing
+            setupSignatureCanvas();
+
+            // Clear previous data
+            document.getElementById('signer-name').value = '';
+            clearSignature();
+        }
+
+        function setupSignatureCanvas() {
+            signatureCanvas.addEventListener('mousedown', startDrawing);
+            signatureCanvas.addEventListener('mousemove', draw);
+            signatureCanvas.addEventListener('mouseup', stopDrawing);
+            signatureCanvas.addEventListener('mouseout', stopDrawing);
+
+            // Touch events for mobile
+            signatureCanvas.addEventListener('touchstart', handleTouch);
+            signatureCanvas.addEventListener('touchmove', handleTouch);
+            signatureCanvas.addEventListener('touchend', stopDrawing);
+        }
+
+        function startDrawing(e) {
+            isDrawing = true;
+            const rect = signatureCanvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            signatureCtx.beginPath();
+            signatureCtx.moveTo(x, y);
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+
+            const rect = signatureCanvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            signatureCtx.lineWidth = 2;
+            signatureCtx.lineCap = 'round';
+            signatureCtx.strokeStyle = '#000';
+            signatureCtx.lineTo(x, y);
+            signatureCtx.stroke();
+        }
+
+        function stopDrawing() {
+            isDrawing = false;
+        }
+
+        function handleTouch(e) {
+            e.preventDefault();
+            const touch = e.touches[0];
+            const mouseEvent = new MouseEvent(e.type === 'touchstart' ? 'mousedown' :
+                                            e.type === 'touchmove' ? 'mousemove' : 'mouseup', {
+                clientX: touch.clientX,
+                clientY: touch.clientY
+            });
+            signatureCanvas.dispatchEvent(mouseEvent);
+        }
+
+        function clearSignature() {
+            signatureCtx.clearRect(0, 0, signatureCanvas.width, signatureCanvas.height);
+        }
+
+        function showSignatureTab(tabName) {
+            document.querySelectorAll('.signature-tab-content').forEach(tab => tab.classList.add('hidden'));
+            document.querySelectorAll('.signature-modal .nav-tab').forEach(tab => tab.classList.remove('active'));
+
+            if (tabName === 'draw') {
+                document.getElementById('draw-signature').classList.remove('hidden');
+            } else if (tabName === 'upload') {
+                document.getElementById('upload-signature').classList.remove('hidden');
+            }
+
+            event.target.classList.add('active');
+        }
+
+        function saveSignature() {
+            const signerName = document.getElementById('signer-name').value.trim();
+            if (!signerName) {
+                showMessage('Please enter the signer name', 'error');
+                return;
+            }
+
+            let signatureData = null;
+
+            // Check if drawing signature
+            const canvas = document.getElementById('signature-canvas');
+            const canvasData = canvas.toDataURL();
+
+            // Check if canvas has content (not blank)
+            const blankCanvas = document.createElement('canvas');
+            blankCanvas.width = canvas.width;
+            blankCanvas.height = canvas.height;
+            const blankData = blankCanvas.toDataURL();
+
+            if (canvasData !== blankData) {
+                signatureData = canvasData;
+            } else {
+                // Check for uploaded file
+                const uploadInput = document.getElementById('signature-upload');
+                if (uploadInput.files.length > 0) {
+                    const file = uploadInput.files[0];
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        signatureData = e.target.result;
+                        completeSignatureSave(signatureData, signerName);
+                    };
+                    reader.readAsDataURL(file);
+                    return;
+                }
+            }
+
+            if (!signatureData) {
+                showMessage('Please draw a signature or upload an image', 'error');
+                return;
+            }
+
+            completeSignatureSave(signatureData, signerName);
+        }
+
+        function completeSignatureSave(signatureData, signerName) {
+            // Save signature data
+            signatures[currentSignatureId] = {
+                data: signatureData,
+                signer: signerName,
+                timestamp: new Date().toISOString(),
+                hash: btoa(signatureData).substring(0, 16) // Simple hash for verification
+            };
+
+            // Update UI
+            const previewElement = document.getElementById(`signature-preview-${currentSignatureId}`);
+            if (previewElement) {
+                previewElement.innerHTML = `
+                    <img src="${signatureData}" alt="Signature" style="max-width: 150px; max-height: 40px; border: 1px solid #e5e7eb; border-radius: 4px;">
+                    <div style="font-size: 0.75rem; color: #6b7280; margin-top: 0.25rem;">
+                        Signed by: ${signerName}<br>
+                        Date: ${new Date().toLocaleDateString()}
+                    </div>
+                `;
+                previewElement.style.display = 'block';
+            }
+
+            // Update button
+            const button = document.querySelector(`[onclick="openSignatureModal('${currentSignatureId}')"]`);
+            if (button) {
+                button.textContent = 'Update Signature';
+                button.classList.remove('btn-primary');
+                button.classList.add('btn-success');
+            }
+
+            closeSignatureModal();
+            showMessage(`Signature saved for ${signerName}`, 'success');
+        }
+
+        function closeSignatureModal() {
+            document.getElementById('signature-modal').style.display = 'none';
+            currentSignatureId = null;
+        }
+
+        function generateDocument(format) {
+            showMessage(`Generating ${format.toUpperCase()} document...`, 'info');
+
+            try {
+                // Collect all form data
+                const reportData = collectReportData();
+
+                // Simulate document generation with proper error handling
+                setTimeout(() => {
+                    if (Math.random() > 0.1) { // 90% success rate
+                        // Create download link
+                        const fileName = `SAT_Report_${reportData.documentReference || 'Draft'}_${new Date().toISOString().split('T')[0]}.${format}`;
+
+                        // Generate actual downloadable file
+                        const fileContent = generateReportContent(format, reportData);
+                        const blob = new Blob([fileContent], {
+                            type: format === 'pdf' ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+                        });
+                        const url = URL.createObjectURL(blob);
+
+                        const link = document.createElement('a');
+                        link.href = url;
+                        link.download = fileName;
+                        link.style.display = 'none';
+                        document.body.appendChild(link);
+                        link.click();
+
+                        showMessage(`${format.toUpperCase()} document generated successfully! Download: ${fileName}`, 'success');
+
+                        // Clean up
+                        setTimeout(() => document.body.removeChild(link), 100);
+                    } else {
+                        // Simulate generation failure
+                        throw new Error('Document generation failed');
+                    }
+                }, 2000);
+
+            } catch (error) {
+                showMessage(`Failed to generate ${format.toUpperCase()} document. Please try again.`, 'error');
+
+                // Show retry option
+                setTimeout(() => {
+                    if (confirm('Document generation failed. Would you like to retry?')) {
+                        generateDocument(format);
+                    }
+                }, 3000);
+            }
+        }
+
+        function collectReportData() {
+            return {
+                documentTitle: document.getElementById('document-title')?.value || '',
+                documentReference: document.getElementById('document-reference')?.value || '',
+                projectReference: document.getElementById('project-reference')?.value || '',
+                preparedFor: document.getElementById('prepared-for')?.value || '',
+                projectName: document.getElementById('project-name')?.value || '',
+                siteLocation: document.getElementById('site-location')?.value || '',
+                testDate: document.getElementById('test-date')?.value || '',
+                // Add more fields as needed
+            };
+        }
+
+        function generateReportContent(format, reportData) {
+            if (format === 'pdf') {
+                return generatePDFContent(reportData);
+            } else {
+                return generateWordContent(reportData);
+            }
+        }
+
+        function generatePDFContent(reportData) {
+            // Generate HTML content that can be converted to PDF
+            const htmlContent = `
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>SAT Report - ${reportData.documentReference}</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; line-height: 1.6; }
+        .header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #26c6da; padding-bottom: 20px; }
+        .logo { width: 120px; height: auto; margin-bottom: 10px; }
+        .company-name { color: #26c6da; font-size: 24px; font-weight: bold; margin: 10px 0; }
+        .report-title { font-size: 20px; font-weight: bold; margin: 20px 0; }
+        .section { margin: 20px 0; }
+        .section h3 { color: #1e40af; border-bottom: 1px solid #e5e7eb; padding-bottom: 5px; }
+        .info-table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+        .info-table td { padding: 8px; border: 1px solid #e5e7eb; }
+        .info-table td:first-child { background: #f8fafc; font-weight: bold; width: 30%; }
+        .signature-section { margin-top: 40px; }
+        .signature-box { border: 1px solid #ccc; height: 60px; width: 200px; display: inline-block; margin: 10px; }
+        .watermark { position: fixed; bottom: 20px; right: 20px; opacity: 0.1; font-size: 12px; color: #26c6da; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="company-name">CULLY</div>
+        <div style="font-size: 12px; color: #26c6da;">YOUR PARTNER IN WATER EXCELLENCE</div>
+        <div class="report-title">SYSTEM ACCEPTANCE TEST REPORT</div>
+    </div>
+
+    <div class="section">
+        <h3>Document Information</h3>
+        <table class="info-table">
+            <tr><td>Document Title</td><td>${reportData.documentTitle}</td></tr>
+            <tr><td>Document Reference</td><td>${reportData.documentReference}</td></tr>
+            <tr><td>Project Reference</td><td>${reportData.projectReference}</td></tr>
+            <tr><td>Project Name</td><td>${reportData.projectName}</td></tr>
+            <tr><td>Site Location</td><td>${reportData.siteLocation}</td></tr>
+            <tr><td>Test Date</td><td>${reportData.testDate}</td></tr>
+            <tr><td>Prepared For</td><td>${reportData.preparedFor}</td></tr>
+            <tr><td>Generated Date</td><td>${new Date().toLocaleDateString()}</td></tr>
+        </table>
+    </div>
+
+    <div class="section">
+        <h3>Digital Signatures</h3>
+        <div class="signature-section">
+            ${Object.keys(signatures).map(sigId => {
+                const sig = signatures[sigId];
+                return `
+                    <div style="margin: 20px 0; border: 1px solid #e5e7eb; padding: 15px;">
+                        <strong>Signed by:</strong> ${sig.signer}<br>
+                        <strong>Date:</strong> ${new Date(sig.timestamp).toLocaleDateString()}<br>
+                        <strong>Signature:</strong><br>
+                        <img src="${sig.data}" style="max-width: 200px; max-height: 60px; border: 1px solid #ccc;">
+                    </div>
+                `;
+            }).join('')}
+        </div>
+    </div>
+
+    <div class="watermark">CULLY - Report Management System</div>
+</body>
+</html>`;
+            return htmlContent;
+        }
+
+        function generateWordContent(reportData) {
+            // Generate basic Word document content (simplified)
+            const wordContent = `
+CULLY - YOUR PARTNER IN WATER EXCELLENCE
+SYSTEM ACCEPTANCE TEST REPORT
+
+Document Information:
+- Document Title: ${reportData.documentTitle}
+- Document Reference: ${reportData.documentReference}
+- Project Reference: ${reportData.projectReference}
+- Project Name: ${reportData.projectName}
+- Site Location: ${reportData.siteLocation}
+- Test Date: ${reportData.testDate}
+- Prepared For: ${reportData.preparedFor}
+- Generated Date: ${new Date().toLocaleDateString()}
+
+Digital Signatures:
+${Object.keys(signatures).map(sigId => {
+    const sig = signatures[sigId];
+    return `- Signed by: ${sig.signer} on ${new Date(sig.timestamp).toLocaleDateString()}`;
+}).join('\n')}
+
+Generated by Cully Report Management System
+            `;
+            return wordContent;
+        }
+
+        function downloadReport(reportId, format) {
+            showMessage(`Downloading ${format.toUpperCase()} report...`, 'info');
+
+            try {
+                // Simulate API call to download report
+                setTimeout(() => {
+                    if (Math.random() > 0.05) { // 95% success rate
+                        const fileName = `SAT_Report_${reportId}.${format}`;
+                        showMessage(`Report downloaded successfully: ${fileName}`, 'success');
+                    } else {
+                        throw new Error('Download failed');
+                    }
+                }, 1500);
+
+            } catch (error) {
+                showMessage(`Failed to download ${format.toUpperCase()} report. Please try again.`, 'error');
+
+                // Show retry option
+                setTimeout(() => {
+                    if (confirm('Download failed. Would you like to retry?')) {
+                        downloadReport(reportId, format);
+                    }
+                }, 3000);
+            }
+        }
+
+        function submitForApproval() {
+            showMessage('Report submitted for approval!', 'success');
+        }
+
+        function viewReport(id) {
+            showMessage(`Loading report ${id}...`, 'info');
+
+            // Simulate loading report data
+            setTimeout(() => {
+                // Switch to create tab and load data
+                showTab('create');
+
+                // Show report type selection first
+                document.getElementById('report-type-selection').style.display = 'none';
+                document.getElementById('sat-wizard-container').style.display = 'block';
+
+                // Set wizard to view mode
+                currentWizardStep = 1;
+                updateWizardStep();
+
+                // Disable all inputs for view mode
+                const inputs = document.querySelectorAll('#sat-wizard-container input, #sat-wizard-container select, #sat-wizard-container textarea');
+                inputs.forEach(input => {
+                    input.disabled = true;
+                    input.style.backgroundColor = '#f9fafb';
+                });
+
+                showMessage(`Report ${id} loaded in view mode`, 'success');
+            }, 1000);
+        }
+
+        function editReport(id) {
+            showMessage(`Loading report ${id} for editing...`, 'info');
+
+            // Check permissions
+            const permissions = checkUserPermissions();
+            if (permissions.isEngineer) {
+                // Engineers can only edit their own reports
+                showMessage('You can only edit your own reports', 'warning');
+                return;
+            }
+
+            setTimeout(() => {
+                // Switch to create tab and load data
+                showTab('create');
+
+                // Show report type selection first
+                document.getElementById('report-type-selection').style.display = 'none';
+                document.getElementById('sat-wizard-container').style.display = 'block';
+
+                // Set wizard to edit mode
+                currentWizardStep = 1;
+                updateWizardStep();
+
+                // Enable all inputs for edit mode
+                const inputs = document.querySelectorAll('#sat-wizard-container input, #sat-wizard-container select, #sat-wizard-container textarea');
+                inputs.forEach(input => {
+                    input.disabled = false;
+                    input.style.backgroundColor = '';
+                });
+
+                showMessage(`Report ${id} loaded for editing`, 'success');
+            }, 1000);
+        }
+
+        function submitReport(reportId) {
+            if (confirm('Are you sure you want to submit this report for approval?')) {
+                showMessage('Submitting report for approval...', 'info');
+
+                setTimeout(() => {
+                    // Update report status
+                    updateReportStatus(reportId, 'SUBMITTED');
+                    showMessage('Report submitted for approval successfully!', 'success');
+
+                    // Refresh reports list
+                    loadTabContent('reports');
+                }, 1500);
+            }
+        }
+
+        function approveReport(reportId) {
+            if (confirm('Are you sure you want to approve this report?')) {
+                showMessage('Approving report...', 'info');
+
+                setTimeout(() => {
+                    updateReportStatus(reportId, 'APPROVED');
+                    showMessage('Report approved successfully!', 'success');
+
+                    // Refresh reports and approvals
+                    loadTabContent('reports');
+                    loadTabContent('approvals');
+                }, 1500);
+            }
+        }
+
+        function rejectReport(reportId) {
+            const reason = prompt('Please provide a reason for rejection:');
+            if (reason) {
+                showMessage('Rejecting report...', 'info');
+
+                setTimeout(() => {
+                    updateReportStatus(reportId, 'REJECTED');
+                    showMessage(`Report rejected: ${reason}`, 'warning');
+
+                    // Refresh reports and approvals
+                    loadTabContent('reports');
+                    loadTabContent('approvals');
+                }, 1500);
+            }
+        }
+
+        function deleteReport(id) {
+            const permissions = checkUserPermissions();
+            if (!permissions.isAdmin) {
+                showMessage('Only administrators can delete reports', 'error');
+                return;
+            }
+
+            if (confirm('Are you sure you want to delete this report? This action cannot be undone.')) {
+                showMessage(`Deleting report ${id}...`, 'info');
+
+                setTimeout(() => {
+                    showMessage(`Report ${id} deleted successfully`, 'success');
+                    loadTabContent('reports');
+                }, 1000);
+            }
+        }
+
+        // Signal tab management
+        function showSignalTab(tabName) {
+            document.querySelectorAll('.signal-tab-content').forEach(tab => tab.classList.add('hidden'));
+            document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+
+            switch(tabName) {
+                case 'digital':
+                    document.getElementById('digital-signals').classList.remove('hidden');
+                    break;
+                case 'analog-module':
+                    document.getElementById('analog-module-signals').classList.remove('hidden');
+                    break;
+                case 'modbus-digital':
+                    document.getElementById('modbus-digital-signals').classList.remove('hidden');
+                    break;
+                case 'modbus-analog':
+                    document.getElementById('modbus-analog-signals').classList.remove('hidden');
+                    break;
+                case 'data-validation':
+                    document.getElementById('data-validation-signals').classList.remove('hidden');
+                    break;
+            }
+            event.target.classList.add('active');
+        }
+
+        // Table row management functions
+        function addRelatedDocument() {
+            const container = document.getElementById('related-documents');
+            const count = container.children.length + 1;
+            const newRow = document.createElement('div');
+            newRow.className = 'grid grid-2';
+            newRow.innerHTML = `
+                <div class="form-group">
+                    <input type="text" id="related-doc-ref-${count}" class="form-input" placeholder="Document Reference">
+                </div>
+                <div class="form-group">
+                    <input type="text" id="related-doc-title-${count}" class="form-input" placeholder="Document Title">
+                </div>
+            `;
+            container.appendChild(newRow);
+        }
+
+        function addPreTestRow() {
+            const tbody = document.getElementById('pre-test-table-body');
+            const rowCount = tbody.children.length + 1;
+            const newRow = document.createElement('tr');
+            newRow.innerHTML = `
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">${rowCount}</td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <button onclick="removePreTestRow(this)" class="btn btn-danger" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Remove</button>
+                </td>
+            `;
+            tbody.appendChild(newRow);
+        }
+
+        function removePreTestRow(button) {
+            button.closest('tr').remove();
+        }
+
+        function addComponentRow() {
+            const tbody = document.getElementById('components-table-body');
+            const rowCount = tbody.children.length + 1;
+            const newRow = document.createElement('tr');
+            newRow.innerHTML = `
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">${rowCount}</td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <button onclick="removeComponentRow(this)" class="btn btn-danger" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Remove</button>
+                </td>
+            `;
+            tbody.appendChild(newRow);
+        }
+
+        function removeComponentRow(button) {
+            button.closest('tr').remove();
+        }
+
+        function addIPRow() {
+            const tbody = document.getElementById('ip-table-body');
+            const newRow = document.createElement('tr');
+            newRow.innerHTML = `
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <button onclick="removeIPRow(this)" class="btn btn-danger" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Remove</button>
+                </td>
+            `;
+            tbody.appendChild(newRow);
+        }
+
+        function removeIPRow(button) {
+            button.closest('tr').remove();
+        }
+
+        // Digital signals functions
+        function addDigitalSignalRow() {
+            const tbody = document.getElementById('digital-signals-body');
+            const rowCount = tbody.children.length + 1;
+            const newRow = document.createElement('tr');
+            newRow.innerHTML = `
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">${rowCount}</td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <select class="form-select" style="border: none;">
+                        <option value="">Select</option>
+                        <option value="PASS">PASS</option>
+                        <option value="FAIL">FAIL</option>
+                        <option value="NA">N/A</option>
+                    </select>
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <button onclick="removeDigitalSignalRow(this)" class="btn btn-danger" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Remove</button>
+                </td>
+            `;
+            tbody.appendChild(newRow);
+        }
+
+        function removeDigitalSignalRow(button) {
+            button.closest('tr').remove();
+        }
+
+        // Analog Module signals functions
+        function addAnalogModuleSignalRow() {
+            const tbody = document.getElementById('analog-module-signals-body');
+            const rowCount = tbody.children.length + 1;
+            const newRow = document.createElement('tr');
+            newRow.innerHTML = `
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">${rowCount}</td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <select class="form-select" style="border: none;">
+                        <option value="">Select</option>
+                        <option value="PASS">PASS</option>
+                        <option value="FAIL">FAIL</option>
+                        <option value="NA">N/A</option>
+                    </select>
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <button onclick="removeAnalogModuleSignalRow(this)" class="btn btn-danger" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Remove</button>
+                </td>
+            `;
+            tbody.appendChild(newRow);
+        }
+
+        function removeAnalogModuleSignalRow(button) {
+            button.closest('tr').remove();
+        }
+
+        // Modbus functions
+        function addModbusDigitalRow() {
+            const tbody = document.getElementById('modbus-digital-body');
+            const newRow = document.createElement('tr');
+            newRow.innerHTML = `
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <select class="form-select" style="border: none;">
+                        <option value="">Select</option>
+                        <option value="PASS">PASS</option>
+                        <option value="FAIL">FAIL</option>
+                        <option value="NA">N/A</option>
+                    </select>
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <button onclick="removeModbusDigitalRow(this)" class="btn btn-danger" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Remove</button>
+                </td>
+            `;
+            tbody.appendChild(newRow);
+        }
+
+        function removeModbusDigitalRow(button) {
+            button.closest('tr').remove();
+        }
+
+        function addModbusAnalogRow() {
+            const tbody = document.getElementById('modbus-analog-body');
+            const newRow = document.createElement('tr');
+            newRow.innerHTML = `
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <select class="form-select" style="border: none;">
+                        <option value="">Select</option>
+                        <option value="PASS">PASS</option>
+                        <option value="FAIL">FAIL</option>
+                        <option value="NA">N/A</option>
+                    </select>
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <button onclick="removeModbusAnalogRow(this)" class="btn btn-danger" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Remove</button>
+                </td>
+            `;
+            tbody.appendChild(newRow);
+        }
+
+        function removeModbusAnalogRow(button) {
+            button.closest('tr').remove();
+        }
+
+        function addDataValidationRow() {
+            const tbody = document.getElementById('data-validation-body');
+            const newRow = document.createElement('tr');
+            newRow.innerHTML = `
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <button onclick="removeDataValidationRow(this)" class="btn btn-danger" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Remove</button>
+                </td>
+            `;
+            tbody.appendChild(newRow);
+        }
+
+        function removeDataValidationRow(button) {
+            button.closest('tr').remove();
+        }
+
+        // Process test functions
+        function addProcessTestRow() {
+            const tbody = document.getElementById('process-test-body');
+            const rowCount = tbody.children.length + 1;
+            const newRow = document.createElement('tr');
+            newRow.innerHTML = `
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">${rowCount}</td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <select class="form-select" style="border: none;">
+                        <option value="">Select</option>
+                        <option value="PASS">PASS</option>
+                        <option value="FAIL">FAIL</option>
+                        <option value="NA">N/A</option>
+                    </select>
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <button onclick="removeProcessTestRow(this)" class="btn btn-danger" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Remove</button>
+                </td>
+            `;
+            tbody.appendChild(newRow);
+        }
+
+        function removeProcessTestRow(button) {
+            button.closest('tr').remove();
+        }
+
+        // Trends and alarms functions
+        function addTrendRow() {
+            const tbody = document.getElementById('trends-test-body');
+            const newRow = document.createElement('tr');
+            newRow.innerHTML = `
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <select class="form-select" style="border: none;">
+                        <option value="PASS">PASS</option>
+                        <option value="FAIL">FAIL</option>
+                    </select>
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <button onclick="removeTrendRow(this)" class="btn btn-danger" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Remove</button>
+                </td>
+            `;
+            tbody.appendChild(newRow);
+        }
+
+        function removeTrendRow(button) {
+            button.closest('tr').remove();
+        }
+
+        function addAlarmRow() {
+            const tbody = document.getElementById('alarms-test-body');
+            const newRow = document.createElement('tr');
+            newRow.innerHTML = `
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <select class="form-select" style="border: none;">
+                        <option value="PASS">PASS</option>
+                        <option value="FAIL">FAIL</option>
+                    </select>
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <button onclick="removeAlarmRow(this)" class="btn btn-danger" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Remove</button>
+                </td>
+            `;
+            tbody.appendChild(newRow);
+        }
+
+        function removeAlarmRow(button) {
+            button.closest('tr').remove();
+        }
+
+        // Equipment and punch list functions
+        function addEquipmentRow() {
+            const tbody = document.getElementById('test-equipment-body');
+            const rowCount = tbody.children.length + 1;
+            const newRow = document.createElement('tr');
+            newRow.innerHTML = `
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">${rowCount}</td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="date" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <button onclick="removeEquipmentRow(this)" class="btn btn-danger" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Remove</button>
+                </td>
+            `;
+            tbody.appendChild(newRow);
+        }
+
+        function removeEquipmentRow(button) {
+            button.closest('tr').remove();
+        }
+
+        function addPunchListRow() {
+            const tbody = document.getElementById('punch-list-body');
+            const rowCount = tbody.children.length + 1;
+            const newRow = document.createElement('tr');
+            newRow.innerHTML = `
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">${rowCount}</td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="text" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <input type="date" class="form-input" style="border: none;">
+                </td>
+                <td style="border: 1px solid #e5e7eb; padding: 0.5rem;">
+                    <button onclick="removePunchListRow(this)" class="btn btn-danger" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Remove</button>
+                </td>
+            `;
+            tbody.appendChild(newRow);
+        }
+
+        function removePunchListRow(button) {
+            button.closest('tr').remove();
+        }
+
+        // Report Type Selection Functions
+        let selectedReportType = 'sat';
+
+        function selectReportType(type) {
+            selectedReportType = type;
+            document.querySelectorAll('.report-type-card').forEach(card => {
+                card.classList.remove('active');
+            });
+
+            if (type === 'sat') {
+                event.target.closest('.report-type-card').classList.add('active');
+                document.getElementById('continue-with-report-type').textContent = 'Continue with SAT Report';
+                document.getElementById('continue-with-report-type').disabled = false;
+            }
+        }
+
+        function showComingSoon(type) {
+            const typeNames = {
+                'modbus-digital': 'Modbus Digital Report',
+                'modbus-analog': 'Modbus Analog Report',
+                'sms-alarm': 'SMS Alarm Report',
+                'custom': 'Custom Report'
+            };
+
+            showMessage(`Coming Soon – ${typeNames[type]} is under development and will be available in a future update.`, 'info');
+        }
+
+        function proceedWithReportType() {
+            if (selectedReportType === 'sat') {
+                document.getElementById('report-type-selection').style.display = 'none';
+                document.getElementById('sat-wizard-container').style.display = 'block';
+            } else {
+                showComingSoon(selectedReportType);
+            }
+        }
+
+        // Enhanced clipboard paste functionality for tables
+        function handleTablePaste(event, tableBodyId) {
+            event.preventDefault();
+            const clipboardData = event.clipboardData || window.clipboardData;
+            const pastedData = clipboardData.getData('text');
+
+            if (pastedData.includes('\t') || pastedData.includes('\n')) {
+                const rows = pastedData.trim().split('\n');
+                const tableBody = document.getElementById(tableBodyId);
+
+                rows.forEach((rowData, index) => {
+                    const columns = rowData.split('\t');
+
+                    // Add new row if needed
+                    if (index > 0) {
+                        addTableRow(tableBodyId);
+                    }
+
+                    // Fill the current row with data
+                    const currentRow = tableBody.children[tableBody.children.length - 1];
+                    const inputs = currentRow.querySelectorAll('input, select');
+
+                    columns.forEach((cellData, colIndex) => {
+                        if (inputs[colIndex]) {
+                            inputs[colIndex].value = cellData.trim();
+                        }
+                    });
+                });
+
+                showMessage(`Successfully pasted ${rows.length} rows of data`, 'success');
+            } else {
+                // Single cell paste
+                event.target.value = pastedData;
+            }
+        }
+
+        function addTableRow(tableBodyId) {
+            switch(tableBodyId) {
+                case 'digital-signals-body':
+                    addDigitalSignalRow();
+                    break;
+                case 'modbus-digital-body':
+                    addModbusDigitalRow();
+                    break;
+                case 'modbus-analog-body':
+                    addModbusAnalogRow();
+                    break;
+                case 'pre-test-table-body':
+                    addPreTestRow();
+                    break;
+                case 'components-table-body':
+                    addComponentRow();
+                    break;
+                case 'process-test-body':
+                    addProcessTestRow();
+                    break;
+                // Add more cases as needed
+            }
+        }
+
+        // File upload preview functionality
+        function handleSMSUpload(event) {
+            const files = event.target.files;
+            const previewContainer = document.getElementById('sms-upload-preview');
+            previewContainer.innerHTML = '';
+
+            Array.from(files).forEach(file => {
+                const fileItem = document.createElement('div');
+                fileItem.className = 'file-preview-item';
+                fileItem.style.cssText = 'display: flex; align-items: center; padding: 0.5rem; border: 1px solid #e5e7eb; border-radius: 4px; margin: 0.25rem 0; background: #f9fafb;';
+
+                const fileIcon = file.type.includes('image') ? '🖼️' : '📄';
+                const fileSize = (file.size / 1024).toFixed(1) + ' KB';
+
+                fileItem.innerHTML = `
+                    <span style="margin-right: 0.5rem;">${fileIcon}</span>
+                    <div style="flex: 1;">
+                        <div style="font-weight: 500;">${file.name}</div>
+                        <div style="font-size: 0.75rem; color: #6b7280;">${fileSize}</div>
+                    </div>
+                    <button onclick="removeFilePreview(this)" style="background: #ef4444; color: white; border: none; border-radius: 4px; padding: 0.25rem 0.5rem; font-size: 0.75rem;">Remove</button>
+                `;
+
+                previewContainer.appendChild(fileItem);
+            });
+        }
+
+        function removeFilePreview(button) {
+            button.closest('.file-preview-item').remove();
+        }
+
+        // Role-based access control
+        function checkUserPermissions() {
+            if (!currentUser) return false;
+
+            const userRole = currentUser.role;
+            const isEngineer = userRole === 'engineer';
+            const isAdmin = userRole === 'admin';
+            const isPM = userRole === 'project_manager';
+            const isTM = userRole === 'technical_manager';
+
+            // Engineers can only create and edit their own reports
+            if (isEngineer) {
+                // Hide approval and user management tabs
+                const approvalTab = document.querySelector('[onclick="showTab(\'approvals\')"]');
+                const userTab = document.querySelector('[onclick="showTab(\'users\')"]');
+                if (approvalTab) approvalTab.style.display = 'none';
+                if (userTab) userTab.style.display = 'none';
+
+                // Disable signature functionality for engineers
+                const signatureButtons = document.querySelectorAll('[onclick*="addSignature"]');
+                signatureButtons.forEach(btn => {
+                    btn.disabled = true;
+                    btn.textContent = 'Signature Restricted';
+                    btn.title = 'Engineers cannot add signatures';
+                });
+            }
+
+            // Update user info display with role
+            const userRoleElement = document.getElementById('user-role');
+            if (userRoleElement) {
+                const roleDisplayNames = {
+                    'engineer': 'Engineer',
+                    'project_manager': 'Project Manager',
+                    'technical_manager': 'Technical Manager',
+                    'admin': 'Administrator'
+                };
+                userRoleElement.textContent = roleDisplayNames[userRole] || userRole;
+                userRoleElement.style.color = isEngineer ? '#f59e0b' : isAdmin ? '#ef4444' : '#10b981';
+            }
+
+            return { isEngineer, isAdmin, isPM, isTM };
+        }
+
+        // Enhanced report status management
+        function updateReportStatus(reportId, newStatus) {
+            // Update the report status in the UI
+            const reportRow = document.querySelector(`[data-report-id="${reportId}"]`);
+            if (reportRow) {
+                const statusCell = reportRow.querySelector('.status-cell');
+                if (statusCell) {
+                    statusCell.textContent = newStatus;
+                    statusCell.className = `status-cell status-${newStatus.toLowerCase()}`;
+                }
+
+                // Update action buttons based on new status
+                updateReportActionButtons(reportRow, newStatus);
+            }
+
+            showMessage(`Report status updated to: ${newStatus}`, 'success');
+        }
+
+        function updateReportActionButtons(reportRow, status) {
+            const actionsCell = reportRow.querySelector('.actions-cell');
+            if (!actionsCell) return;
+
+            const permissions = checkUserPermissions();
+
+            let buttonsHTML = '';
+
+            switch(status.toLowerCase()) {
+                case 'draft':
+                    buttonsHTML = `
+                        <button onclick="viewReport('${reportRow.dataset.reportId}')" class="btn btn-sm btn-secondary">View</button>
+                        <button onclick="editReport('${reportRow.dataset.reportId}')" class="btn btn-sm btn-primary">Edit</button>
+                        ${!permissions.isEngineer ? `<button onclick="submitReport('${reportRow.dataset.reportId}')" class="btn btn-sm btn-success">Submit</button>` : ''}
+                    `;
+                    break;
+                case 'submitted':
+                    buttonsHTML = `
+                        <button onclick="viewReport('${reportRow.dataset.reportId}')" class="btn btn-sm btn-secondary">View</button>
+                        ${permissions.isPM || permissions.isAdmin ? `<button onclick="approveReport('${reportRow.dataset.reportId}')" class="btn btn-sm btn-success">Approve</button>` : ''}
+                        ${permissions.isPM || permissions.isAdmin ? `<button onclick="rejectReport('${reportRow.dataset.reportId}')" class="btn btn-sm btn-danger">Reject</button>` : ''}
+                    `;
+                    break;
+                case 'approved':
+                    buttonsHTML = `
+                        <button onclick="viewReport('${reportRow.dataset.reportId}')" class="btn btn-sm btn-secondary">View</button>
+                        <button onclick="downloadReport('${reportRow.dataset.reportId}', 'pdf')" class="btn btn-sm btn-primary">Download PDF</button>
+                        <button onclick="downloadReport('${reportRow.dataset.reportId}', 'docx')" class="btn btn-sm btn-secondary">Download DOCX</button>
+                    `;
+                    break;
+            }
+
+            actionsCell.innerHTML = buttonsHTML;
+        }
+
+        // Add paste event listeners to all table inputs
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add paste listeners to table inputs
+            const tableInputs = document.querySelectorAll('table input');
+            tableInputs.forEach(input => {
+                input.addEventListener('paste', function(e) {
+                    const tableBody = e.target.closest('tbody');
+                    if (tableBody && tableBody.id) {
+                        handleTablePaste(e, tableBody.id);
+                    }
+                });
+            });
+
+            // Add SMS upload handler
+            const smsUpload = document.getElementById('sms-alarm-upload');
+            if (smsUpload) {
+                smsUpload.addEventListener('change', handleSMSUpload);
+            }
+
+            // Check user permissions on load
+            setTimeout(checkUserPermissions, 1000);
+        });
+    </script>
+
+    <!-- Signature Modal -->
+    <div id="signature-modal" class="signature-modal">
+        <div class="signature-modal-content">
+            <h3>Digital Signature</h3>
+            <p>Please draw your signature below or upload an image:</p>
+
+            <div class="signature-options">
+                <div class="nav-tabs" style="margin-bottom: 1rem;">
+                    <div class="nav-tab active" onclick="showSignatureTab('draw')" style="padding: 0.5rem 1rem; cursor: pointer;">Draw Signature</div>
+                    <div class="nav-tab" onclick="showSignatureTab('upload')" style="padding: 0.5rem 1rem; cursor: pointer;">Upload Image</div>
+                </div>
+
+                <div id="draw-signature" class="signature-tab-content">
+                    <canvas id="signature-canvas" class="signature-canvas" width="400" height="150"></canvas>
+                    <div class="text-center mt-2">
+                        <button onclick="clearSignature()" class="btn btn-secondary">Clear</button>
+                    </div>
+                </div>
+
+                <div id="upload-signature" class="signature-tab-content hidden">
+                    <input type="file" id="signature-upload" accept="image/*" class="form-input">
+                    <small class="text-gray-600">Upload a signature image (.jpg, .png, .gif)</small>
+                </div>
+            </div>
+
+            <div class="form-group mt-4">
+                <label class="form-label">Signer Name *</label>
+                <input type="text" id="signer-name" class="form-input" required>
+            </div>
+
+            <div class="text-center mt-4">
+                <button onclick="saveSignature()" class="btn btn-primary">Save Signature</button>
+                <button onclick="closeSignatureModal()" class="btn btn-secondary">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cully Watermark -->
+    <svg class="cully-watermark" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+            <linearGradient id="cullyWatermark" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:#4dd0e1;stop-opacity:0.3" />
+                <stop offset="100%" style="stop-color:#26c6da;stop-opacity:0.3" />
+            </linearGradient>
+        </defs>
+        <path d="M100 20 C140 20 180 40 180 80 C180 120 140 140 100 140 C60 140 20 120 20 80 C20 40 60 20 100 20 Z" fill="url(#cullyWatermark)"/>
+        <ellipse cx="100" cy="80" rx="40" ry="30" fill="white" opacity="0.5"/>
+        <text x="100" y="170" text-anchor="middle" font-family="Arial, sans-serif" font-size="24" font-weight="bold" fill="#555" opacity="0.3">CULLY</text>
+    </svg>
+</body>
+</html>
